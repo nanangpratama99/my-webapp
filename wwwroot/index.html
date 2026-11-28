@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Website Saya di Azure</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: grid; place-items: center;
+           min-height: 100vh; margin: 0; background: #f3f6fb; color: #1a1a1a; }
+    main { background: #fff; padding: 2.5rem 3rem; border-radius: 12px;
+           box-shadow: 0 4px 20px rgba(0,0,0,.08); text-align: center; }
+    h1 { margin-top: 0; color: #0078d4; }
+    code { background: #eef2f7; padding: 2px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Berhasil! 🎉</h1>
+    <p>Website ini sudah berjalan di Azure App Service.</p>
+    <p id="api">Memuat data dari <code>/api/hello</code>...</p>
+  </main>
+  <script>
+    fetch('/api/hello')
+      .then(r => r.json())
+      .then(d => document.getElementById('api').textContent =
+        d.message + ' (waktu server UTC: ' + d.serverTimeUtc + ')')
+      .catch(() => document.getElementById('api').textContent = 'API tidak bisa diakses.');
+  </script>
+</body>
+</html>
