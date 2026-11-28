@@ -3,28 +3,274 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Website Saya di Azure</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230078d4'/><path d='M9 16.5l4.5 4.5L23 11.5' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
   <style>
-    body { font-family: system-ui, sans-serif; display: grid; place-items: center;
-           min-height: 100vh; margin: 0; background: #f3f6fb; color: #1a1a1a; }
-    main { background: #fff; padding: 2.5rem 3rem; border-radius: 12px;
-           box-shadow: 0 4px 20px rgba(0,0,0,.08); text-align: center; }
-    h1 { margin-top: 0; color: #0078d4; }
-    code { background: #eef2f7; padding: 2px 6px; border-radius: 4px; }
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #f0f4f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0078d4;
+      --accent-soft: rgba(0, 120, 212, .10);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, .12);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, .12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, .12);
+      --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 12px 32px -8px rgba(15, 23, 42, .12);
+      --radius: 16px;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111a2e;
+        --surface-2: #17223a;
+        --border: #23304a;
+        --text: #e2e8f0;
+        --muted: #8b9bb4;
+        --accent: #3b9eff;
+        --accent-soft: rgba(59, 158, 255, .14);
+        --ok: #22c55e;
+        --err: #f87171;
+        --warn: #fbbf24;
+        --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px -8px rgba(0, 0, 0, .5);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1.25rem;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(60rem 30rem at 50% -10%, var(--accent-soft), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main { width: 100%; max-width: 560px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      animation: rise .5s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+    .hero { padding: 2.25rem 2rem 1.75rem; text-align: center; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .3rem .8rem;
+      border-radius: 999px;
+      font-size: .8rem; font-weight: 600;
+      background: var(--warn-soft); color: var(--warn);
+      transition: background .3s, color .3s;
+    }
+    .badge .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: currentColor; position: relative;
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); }
+    .badge.ok .dot::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      background: currentColor; animation: ping 1.8s ease-out infinite;
+    }
+    .badge.err { background: var(--err-soft); color: var(--err); }
+    @keyframes ping { to { transform: scale(2.6); opacity: 0; } }
+
+    h1 {
+      margin: 1rem 0 .4rem;
+      font-size: clamp(1.75rem, 5vw, 2.25rem);
+      letter-spacing: -.02em;
+      line-height: 1.15;
+    }
+    .lead { margin: 0; color: var(--muted); }
+    .lead strong { color: var(--accent); font-weight: 600; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-top: 1px solid var(--border);
+    }
+    .stat { padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border); }
+    .stat:nth-child(odd) { border-right: 1px solid var(--border); }
+    .stat.wide { grid-column: 1 / -1; border-right: 0; }
+    .label {
+      font-size: .72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .06em;
+      color: var(--muted);
+    }
+    .value {
+      margin-top: .25rem;
+      font-size: 1rem; font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      min-height: 1.5em;
+      word-break: break-word;
+    }
+    .value.mono { font-family: var(--mono); font-size: .92rem; }
+    .sub { font-size: .8rem; color: var(--muted); font-weight: 400; }
+
+    .skeleton {
+      display: inline-block; width: 8rem; height: 1em; vertical-align: middle;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--surface-2), var(--border), var(--surface-2));
+      background-size: 200% 100%;
+      animation: shimmer 1.2s linear infinite;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    .actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 1rem 1.5rem;
+      background: var(--surface-2);
+    }
+    .endpoint { font-family: var(--mono); font-size: .85rem; color: var(--muted); }
+    .endpoint b { color: var(--ok); font-weight: 600; margin-right: .35rem; }
+
+    button {
+      display: inline-flex; align-items: center; gap: .45rem;
+      padding: .55rem 1rem;
+      border: 0; border-radius: 10px;
+      background: var(--accent); color: #fff;
+      font: inherit; font-size: .875rem; font-weight: 600;
+      cursor: pointer;
+      transition: transform .15s, filter .15s;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: scale(.97); }
+    button:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+    button:disabled { opacity: .6; cursor: progress; }
+    button svg { width: 16px; height: 16px; }
+    button.loading svg { animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    footer {
+      margin-top: 1.25rem;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem;
+    }
+    .chip {
+      font-size: .75rem; color: var(--muted);
+      padding: .25rem .65rem;
+      border: 1px solid var(--border); border-radius: 999px;
+      background: var(--surface);
+    }
+
+    @media (max-width: 480px) {
+      .hero { padding: 1.75rem 1.25rem 1.5rem; }
+      .stats { grid-template-columns: 1fr; }
+      .stat { border-right: 0 !important; padding: 1rem 1.25rem; }
+      .actions { padding: 1rem 1.25rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <h1>Berhasil! 🎉</h1>
-    <p>Website ini sudah berjalan di Azure App Service.</p>
-    <p id="api">Memuat data dari <code>/api/hello</code>...</p>
+    <section class="card">
+      <div class="hero">
+        <span class="badge" id="badge"><span class="dot"></span><span id="badge-text">Memeriksa…</span></span>
+        <h1>Berhasil! 🎉</h1>
+        <p class="lead">Website ini sudah berjalan di <strong>Azure App Service</strong>.</p>
+      </div>
+
+      <div class="stats" aria-live="polite">
+        <div class="stat wide">
+          <div class="label">Pesan dari server</div>
+          <div class="value" id="message"><span class="skeleton"></span></div>
+        </div>
+        <div class="stat">
+          <div class="label">Waktu server (UTC)</div>
+          <div class="value mono" id="utc"><span class="skeleton"></span></div>
+        </div>
+        <div class="stat">
+          <div class="label">Waktu lokal Anda</div>
+          <div class="value mono" id="local"><span class="skeleton"></span></div>
+        </div>
+        <div class="stat">
+          <div class="label">Waktu respons</div>
+          <div class="value" id="latency"><span class="skeleton"></span></div>
+        </div>
+        <div class="stat">
+          <div class="label">Terakhir dicek</div>
+          <div class="value" id="checked"><span class="skeleton"></span></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <span class="endpoint"><b>GET</b>/api/hello</span>
+        <button id="refresh" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          Cek ulang
+        </button>
+      </div>
+    </section>
+
+    <footer>
+      <span class="chip">ASP.NET Core</span>
+      <span class="chip">.NET 10</span>
+      <span class="chip">Azure App Service</span>
+    </footer>
   </main>
+
   <script>
-    fetch('/api/hello')
-      .then(r => r.json())
-      .then(d => document.getElementById('api').textContent =
-        d.message + ' (waktu server UTC: ' + d.serverTimeUtc + ')')
-      .catch(() => document.getElementById('api').textContent = 'API tidak bisa diakses.');
+    const $ = id => document.getElementById(id);
+    const btn = $('refresh');
+    const fmtTime = d => d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const fmtDate = d => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
+    function setStatus(kind, text) {
+      $('badge').className = 'badge ' + kind;
+      $('badge-text').textContent = text;
+    }
+
+    async function check() {
+      btn.disabled = true;
+      btn.classList.add('loading');
+      setStatus('', 'Memeriksa…');
+      const t0 = performance.now();
+      try {
+        const r = await fetch('/api/hello', { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = await r.json();
+        const ms = Math.round(performance.now() - t0);
+        const server = new Date(d.serverTimeUtc);
+
+        $('message').textContent = d.message;
+        $('utc').innerHTML = server.toISOString().slice(11, 19) +
+          ' <span class="sub">' + server.toISOString().slice(0, 10) + '</span>';
+        $('local').innerHTML = fmtTime(server) + ' <span class="sub">' + fmtDate(server) + '</span>';
+        $('latency').innerHTML = ms + ' <span class="sub">ms</span>';
+        setStatus('ok', 'API online');
+      } catch (e) {
+        $('message').textContent = 'API tidak bisa diakses.';
+        ['utc', 'local', 'latency'].forEach(id => $(id).textContent = '—');
+        setStatus('err', 'API offline');
+      } finally {
+        $('checked').textContent = fmtTime(new Date());
+        btn.disabled = false;
+        btn.classList.remove('loading');
+      }
+    }
+
+    btn.addEventListener('click', check);
+    check();
   </script>
 </body>
 </html>
